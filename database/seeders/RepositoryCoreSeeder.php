@@ -2,11 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
+use App\Enums\WorkflowState;
 use App\Models\File;
 use App\Models\Item;
 use App\Models\Person;
 use App\Models\Subject;
 use App\Models\Unit;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -17,6 +20,16 @@ class RepositoryCoreSeeder extends Seeder
      */
     public function run(): void
     {
+        $depositor = User::query()->firstOrCreate(
+            ['email' => 'depositor@example.com'],
+            [
+                'name' => 'Depositor User',
+                'password' => 'password',
+                'role' => UserRole::Depositor,
+                'email_verified_at' => now(),
+            ]
+        );
+
         $units = collect([
             ['name' => 'Teknik Informatika', 'slug' => 'teknik-informatika'],
             ['name' => 'Sistem Informasi', 'slug' => 'sistem-informasi'],
@@ -63,6 +76,12 @@ class RepositoryCoreSeeder extends Seeder
                         'rights' => 'open access',
                     ],
                     'unit_id' => $units->random()->id,
+                    'owner_user_id' => $depositor->id,
+                    'workflow_state' => WorkflowState::Published,
+                    'submitted_at' => now()->subDays($index + 2),
+                    'published_at' => now()->subDays($index),
+                    'withdrawn_at' => null,
+                    'is_slug_locked' => true,
                     'status' => 'published',
                     'visibility' => 'public',
                 ]
@@ -108,6 +127,12 @@ class RepositoryCoreSeeder extends Seeder
                         'rights' => 'restricted',
                     ],
                     'unit_id' => $units->random()->id,
+                    'owner_user_id' => $depositor->id,
+                    'workflow_state' => WorkflowState::Draft,
+                    'submitted_at' => null,
+                    'published_at' => null,
+                    'withdrawn_at' => null,
+                    'is_slug_locked' => false,
                     'status' => 'draft',
                     'visibility' => 'private',
                 ]

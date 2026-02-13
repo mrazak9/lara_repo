@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -21,6 +23,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -43,6 +46,27 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
         ];
+    }
+
+    public function ownedItems(): HasMany
+    {
+        return $this->hasMany(Item::class, 'owner_user_id');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ItemReview::class, 'reviewer_user_id');
+    }
+
+    public function itemActivityLogs(): HasMany
+    {
+        return $this->hasMany(ItemActivityLog::class, 'actor_user_id');
+    }
+
+    public function hasRole(UserRole $role): bool
+    {
+        return $this->role === $role;
     }
 }
